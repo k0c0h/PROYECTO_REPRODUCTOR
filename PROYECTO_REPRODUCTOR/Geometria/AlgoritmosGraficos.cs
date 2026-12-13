@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace PROYECTO_REPRODUCTOR.Geometria
 {
-    internal class AlgotitmosGraficos
+    internal class AlgoritmosGraficos
     {
     }
 }

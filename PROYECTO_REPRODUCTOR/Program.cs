@@ -16,7 +16,7 @@ namespace PROYECTO_REPRODUCTOR
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form1());
+            Application.Run(new PROYECTO_REPRODUCTOR.Vista.FrmPrincipal());
         }
     }
 }
