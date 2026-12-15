@@ -1,12 +1,25 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PROYECTO_REPRODUCTOR.Servicios
 {
-    internal class IMotorAudio
+    public interface IMotorAudio : IDisposable
     {
+        void Abrir(string rutaArchivo);
+        void Reproducir();
+        void Pausar();
+        void Detener();
+        void Buscar(TimeSpan posicion);
+
+        float Volumen { get; set; }
+        TimeSpan TiempoActual { get; }
+        TimeSpan TiempoTotal { get; }
+        bool EstaReproduciendo { get; }
+        bool EstaPausado { get; }
+
+        event EventHandler ReproduccionDetenida;
+        event EventHandler PosicionActualizada;
+        event EventHandler<float> NivelMuestraCalculado;
+        event EventHandler<float[]> FrecuenciasCalculadas;
+        event EventHandler<float[]> FormaOndaCalculada;
     }
 }
