@@ -11,6 +11,8 @@ namespace PROYECTO_REPRODUCTOR.Servicios
         private AgregadorSenal agregador;
         private readonly Timer temporizador;
 
+        public bool DetencionManual { get; set; }
+
         public event EventHandler ReproduccionDetenida;
         public event EventHandler<Exception> ErrorReproduccion;
         public event EventHandler PosicionActualizada;
@@ -102,6 +104,7 @@ namespace PROYECTO_REPRODUCTOR.Servicios
             if (salida == null)
                 return;
 
+            DetencionManual = true;
             salida.Stop();
 
             if (lector != null)
@@ -156,6 +159,13 @@ namespace PROYECTO_REPRODUCTOR.Servicios
             if (e.Exception != null)
             {
                 ErrorReproduccion?.Invoke(this, e.Exception);
+                DetencionManual = false;
+                return;
+            }
+
+            if (DetencionManual)
+            {
+                DetencionManual = false;
                 return;
             }
 
