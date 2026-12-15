@@ -15,6 +15,7 @@ namespace PROYECTO_REPRODUCTOR.Servicios
         TimeSpan TiempoTotal { get; }
         bool EstaReproduciendo { get; }
         bool EstaPausado { get; }
+        bool DetencionManual { get; set; }
 
         event EventHandler ReproduccionDetenida;
         event EventHandler<Exception> ErrorReproduccion;
