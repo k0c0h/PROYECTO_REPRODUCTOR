@@ -17,6 +17,7 @@ namespace PROYECTO_REPRODUCTOR.Servicios
         bool EstaPausado { get; }
 
         event EventHandler ReproduccionDetenida;
+        event EventHandler<Exception> ErrorReproduccion;
         event EventHandler PosicionActualizada;
         event EventHandler<float> NivelMuestraCalculado;
         event EventHandler<float[]> FrecuenciasCalculadas;
