@@ -46,6 +46,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Include="Controladores\ControladorReproductor.cs" />
     <Compile Include="Geometria\AlgoritmosGraficos.cs" />
     <Compile Include="Modelos\Cancion.cs" />
