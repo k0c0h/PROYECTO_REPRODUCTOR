@@ -1,12 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using PROYECTO_REPRODUCTOR.Modelos;
 
 namespace PROYECTO_REPRODUCTOR.Vista
 {
-    internal class IVistaReproduccion
+    public interface IVistaReproduccion
     {
+        void MostrarCanciones(IReadOnlyList<Cancion> canciones);
+        void MostrarCancionActual(Cancion cancion);
+        void MostrarTiempo(TimeSpan actual, TimeSpan total);
+        void ActualizarEstado(bool reproduciendo, bool pausado, bool hayCancion);
+        void ActualizarVolumen(int porcentaje);
+        void MostrarError(string titulo, string mensaje);
     }
 }

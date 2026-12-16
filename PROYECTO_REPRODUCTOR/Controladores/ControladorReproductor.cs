@@ -1,6 +1,7 @@
 ﻿using System;
 using PROYECTO_REPRODUCTOR.Modelos;
 using PROYECTO_REPRODUCTOR.Servicios;
+using PROYECTO_REPRODUCTOR.Vista;
 
 namespace PROYECTO_REPRODUCTOR.Controladores
 {
@@ -8,6 +9,7 @@ namespace PROYECTO_REPRODUCTOR.Controladores
     {
         private readonly IMotorAudio motor;
         private readonly ListaReproduccion lista;
+        private readonly IVistaReproduccion vista;
         private bool detencionManual;
         private Cancion cancionCargada;
 
@@ -19,10 +21,14 @@ namespace PROYECTO_REPRODUCTOR.Controladores
         public event EventHandler<float> NivelCalculado;
         public event EventHandler<Exception> ErrorAudio;
 
-        public ControladorReproductor(IMotorAudio motor)
+        public ControladorReproductor(
+            IMotorAudio motor,
+            IVistaReproduccion vista)
         {
             this.motor = motor ??
                 throw new ArgumentNullException(nameof(motor));
+            this.vista = vista ??
+                throw new ArgumentNullException(nameof(vista));
 
             lista = new ListaReproduccion();
 
@@ -61,6 +67,8 @@ namespace PROYECTO_REPRODUCTOR.Controladores
                     ErrorAudio?.Invoke(this, ex);
                 }
             }
+
+            vista.MostrarCanciones(lista.Canciones);
 
             if (lista.Actual != null &&
                 !ReferenceEquals(lista.Actual, cancionCargada))
@@ -103,8 +111,13 @@ namespace PROYECTO_REPRODUCTOR.Controladores
             if (lista.Eliminar(indice) == null)
                 return;
 
+            vista.MostrarCanciones(lista.Canciones);
             if (!eraActual)
+            {
+                vista.MostrarCancionActual(lista.Actual);
+                ActualizarEstado();
                 return;
+            }
 
             detencionManual = true;
 
@@ -116,6 +129,8 @@ namespace PROYECTO_REPRODUCTOR.Controladores
                 {
                     motor.Detener();
                     cancionCargada = null;
+                    vista.MostrarCancionActual(null);
+                    vista.MostrarTiempo(TimeSpan.Zero, TimeSpan.Zero);
                 }
                 else
                 {
@@ -138,6 +153,7 @@ namespace PROYECTO_REPRODUCTOR.Controladores
             {
                 detencionManual = false;
             }
+            ActualizarEstado();
         }
 
         public void Reproducir()
@@ -154,6 +170,7 @@ namespace PROYECTO_REPRODUCTOR.Controladores
                     CargarCancion(lista.Actual);
 
                 motor.Reproducir();
+                ActualizarEstado();
             }
             catch (Exception ex)
             {
@@ -166,6 +183,7 @@ namespace PROYECTO_REPRODUCTOR.Controladores
             try
             {
                 motor.Pausar();
+                ActualizarEstado();
             }
             catch (Exception ex)
             {
@@ -179,6 +197,8 @@ namespace PROYECTO_REPRODUCTOR.Controladores
             {
                 detencionManual = true;
                 motor.Detener();
+                vista.MostrarTiempo(TimeSpan.Zero, motor.TiempoTotal);
+                ActualizarEstado();
             }
             catch (Exception ex)
             {
@@ -208,6 +228,7 @@ namespace PROYECTO_REPRODUCTOR.Controladores
                 Math.Max(0, Math.Min(100, porcentaje));
 
             motor.Volumen = porcentaje / 100f;
+            vista.ActualizarVolumen(porcentaje);
         }
 
         public void CambiarPosicion(int porcentaje)
@@ -238,6 +259,8 @@ namespace PROYECTO_REPRODUCTOR.Controladores
 
             if (estabaReproduciendo)
                 motor.Reproducir();
+
+            ActualizarEstado();
         }
 
         private void CargarCancion(Cancion cancion)
@@ -252,6 +275,9 @@ namespace PROYECTO_REPRODUCTOR.Controladores
                 motor.Abrir(cancion.RutaArchivo);
                 cancion.Duracion = motor.TiempoTotal;
                 cancionCargada = cancion;
+                vista.MostrarCancionActual(cancion);
+                vista.MostrarTiempo(TimeSpan.Zero, motor.TiempoTotal);
+                ActualizarEstado();
             }
             catch (Exception ex)
             {
@@ -263,6 +289,7 @@ namespace PROYECTO_REPRODUCTOR.Controladores
             object sender,
             EventArgs e)
         {
+            vista.MostrarTiempo(motor.TiempoActual, motor.TiempoTotal);
         }
 
         private void Motor_ReproduccionDetenida(
@@ -273,6 +300,7 @@ namespace PROYECTO_REPRODUCTOR.Controladores
                 Siguiente();
 
             detencionManual = false;
+            ActualizarEstado();
         }
 
         private void Motor_ErrorReproduccion(
@@ -280,6 +308,14 @@ namespace PROYECTO_REPRODUCTOR.Controladores
             Exception ex)
         {
             ErrorAudio?.Invoke(this, ex);
+        }
+
+        private void ActualizarEstado()
+        {
+            vista.ActualizarEstado(
+                motor.EstaReproduciendo,
+                motor.EstaPausado,
+                lista.Actual != null);
         }
 
         private void Motor_FrecuenciasCalculadas(
